@@ -35,7 +35,7 @@ tags:
 - [Niveau 3 — Vérification avancée](#niveau-3)
   - [13. Analyse statique et métadonnées](#s13)
   - [14. Analyse dynamique et rapports de sandbox en ligne](#s14)
-  - [15. Isolation locale et Bac à sable Windows](#s15)
+  - [15. Isolation locale et bac à sable Windows](#s15)
   - [16. Indicateurs comportementaux](#s16)
   - [17. Vérification des torrents et téléchargements en plusieurs parties](#s17)
 - [Liste de vérification complète](#liste-complete)
@@ -107,7 +107,7 @@ Vous n'avez pas besoin de tous ces outils à chaque téléchargement. Une image 
 
 <a id="niveau-1"></a>
 
-## Niveau 1 — vérification rapide / débutant
+## Niveau 1 — Vérification rapide / débutant
 
 Ces vérifications se font **avant de télécharger** (celle de la taille du fichier se complète juste après). Elles demandent peu de connaissances techniques et évitent de nombreuses erreurs courantes.
 
@@ -129,7 +129,7 @@ Ces vérifications se font **avant de télécharger** (celle de la taille du fic
 4. Gardez l'extension et ses listes de filtres à jour.
 5. Laissez le filtrage par défaut activé, sauf si vous comprenez l'effet d'une modification.
 
-Pour la version complète, **Firefox est le navigateur recommandé**. La prise en charge des extensions évolue avec le temps. Depuis que Chrome a abandonné Manifest V2, l'extension uBlock Origin complète n'a pas d'équivalent dans le produit distinct en Manifest V3, uBlock Origin Lite. Lite est une version réduite, et non la version complète sous un autre nom. Consultez les [notes de compatibilité officielles d'uBlock Origin](https://github.com/gorhill/uBlock#installation) avant de choisir un navigateur ou une extension.
+Pour la version complète, **Firefox est le navigateur recommandé**. La prise en charge des extensions évolue avec le temps. Depuis que Chrome a abandonné Manifest V2, l'extension complète y a perdu sa prise en charge. uBlock Origin Lite, un produit distinct conçu pour Manifest V3, n'en est pas l'équivalent : c'est une version réduite, et non la version complète sous un autre nom. Consultez les [notes de compatibilité officielles d'uBlock Origin](https://github.com/gorhill/uBlock#installation) avant de choisir un navigateur ou une extension.
 
 #### Ce qu'uBlock Origin peut aider à limiter
 
@@ -428,7 +428,7 @@ Contrôlez que la taille, l'extension, la version, le nom et les explications de
 
 <a id="niveau-2"></a>
 
-## Niveau 2 — vérification intermédiaire
+## Niveau 2 — Vérification intermédiaire
 
 Ces vérifications se font **après le téléchargement, mais avant d'ouvrir, d'installer ou d'exécuter** un fichier.
 
@@ -473,7 +473,7 @@ De quoi tromper quelqu'un qui attend une vidéo.
 2. Cliquez sur **Finder** dans la barre des menus.
 3. Ouvrez **Réglages**.
 4. Choisissez **Options avancées**.
-5. Activez l'option affichant toutes les extensions des noms de fichiers.
+5. Cochez **Afficher toutes les extensions de fichier**.
 
 #### Linux
 
@@ -645,7 +645,7 @@ S'il n'existe aucun rapport, vous pouvez choisir d'envoyer le fichier. **N'envoy
 
 #### 9.3 Comprendre le score de détection
 
-Un rapport peut afficher `0 / 70`, `3 / 70` ou un autre rapport. C'est le nombre de moteurs ayant détecté quelque chose parmi ceux qui ont analysé le fichier. Ce n'est **pas** un pourcentage de sécurité, et les moteurs n'utilisent ni les mêmes méthodes ni les mêmes libellés.
+Un rapport peut afficher `0 / 70`, `3 / 70` ou un autre score. C'est le nombre de moteurs ayant détecté quelque chose parmi ceux qui ont analysé le fichier. Ce n'est **pas** un pourcentage de sécurité, et les moteurs n'utilisent ni les mêmes méthodes ni les mêmes libellés.
 
 N'appliquez pas de règle fixe du type « une détection, ça va » ou « quatre détections, c'est un virus ». Aucun seuil universel ne sépare de façon fiable les faux positifs des vrais logiciels malveillants.
 
@@ -814,7 +814,7 @@ N'ignorez pas un avertissement SmartScreen simplement parce qu'un site de télé
 
 ##### 11.1.1 Malwarebytes en second avis (facultatif)
 
-**[Malwarebytes](https://www.malwarebytes.com/)** peut servir de second avis en complément de vos vérifications habituelles. Il ne dispense pas de garder Microsoft Defender et les mises à jour de sécurité de Windows activés.
+**[Malwarebytes](https://www.malwarebytes.com/)** peut servir de second avis en complément de vos vérifications habituelles. Il ne vous dispense pas de laisser Microsoft Defender et les mises à jour de sécurité de Windows activés.
 
 Sous Windows, le comparatif actuel de Malwarebytes indique que l'**analyse rapide** (Quick Scan) et l'**analyse personnalisée** (Custom Scan) font partie de l'offre gratuite ; la **protection en temps réel** et certaines autres analyses nécessitent un abonnement payant. Les fonctions disponibles peuvent changer : consultez la [liste officielle gratuit / payant](https://help.malwarebytes.com/hc/en-us/articles/49849786059035-Free-vs-Paid-Malwarebytes-Security-features) avant de compter sur l'une d'elles.
 
@@ -875,7 +875,7 @@ Sous macOS, Gatekeeper vérifie la signature Developer ID et la notarisation des
 
 <a id="niveau-3"></a>
 
-## Niveau 3 — vérification avancée
+## Niveau 3 — Vérification avancée
 
 Ces vérifications s'adressent aux lecteurs qui comprennent les formats exécutables, les rapports de réputation et les limites de l'isolation. Elles ne sont pas nécessaires pour chaque document ou fichier multimédia ordinaire.
 
@@ -999,7 +999,7 @@ C'est une source d'information et de vérification supplémentaire, après Triag
 
 #### 15.1 Bac à sable Windows (Windows Sandbox)
 
-Le Bac à sable Windows est un environnement Windows jetable, disponible sur les éditions et le matériel compatibles. Il démarre vierge et efface ses modifications à la fermeture.
+Le bac à sable Windows est un environnement Windows jetable, disponible sur les éditions et le matériel compatibles. Il démarre vierge et efface ses modifications à la fermeture.
 
 Documentation officielle : [Microsoft — configuration de Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file)
 
@@ -1007,7 +1007,7 @@ Documentation officielle : [Microsoft — configuration de Windows Sandbox](http
 
 Pour une isolation défensive, un utilisateur qualifié doit comprendre et configurer l'environnement afin de désactiver tout ce qui est inutile : réseau, presse-papiers partagé, dossiers hôtes mappés, périphériques et accès aux comptes ou données personnels. Les dossiers mappés peuvent exposer les fichiers de l'hôte au bac à sable. Ne partagez aucun dossier contenant des données personnelles ou sensibles.
 
-Le Bac à sable Windows n'est pas disponible sur toutes les éditions ni tous les appareils. Vérifiez les prérequis actuels de Microsoft. Ne supposez pas que la configuration par défaut est isolée du réseau.
+Le bac à sable Windows n'est pas disponible sur toutes les éditions ni tous les appareils. Vérifiez les prérequis actuels de Microsoft. Ne supposez pas que la configuration par défaut est isolée du réseau.
 
 #### 15.2 Les limites des machines virtuelles
 
@@ -1144,7 +1144,7 @@ Ces signaux signifient que vous devez interrompre le téléchargement ou l'insta
 - [ ] Plusieurs moteurs crédibles signalent de façon concordante un logiciel malveillant précis.
 - [ ] Un rapport de sandbox montre un comportement sans rapport avec la fonction annoncée.
 - [ ] Des exécutables inattendus sont déposés.
-- [ ] Des destinations réseau malveillantes de façon crédible sont contactées.
+- [ ] Des destinations réseau dont le caractère malveillant est crédible sont contactées.
 - [ ] Des avertissements de sécurité importants restent inexpliqués.
 
 ### Alertes liées à l'installation
@@ -1380,7 +1380,6 @@ Les recommandations ci-dessous ont été vérifiées sur les pages en ligne disp
 - **[Microsoft Learn](https://learn.microsoft.com/)** — documentation technique et de sécurité officielle de Windows.
 - **[Google Safe Browsing](https://safebrowsing.google.com/)** — informations sur la sécurité des sites et la protection contre les menaces.
 - **[CS.RIN.RU](https://cs.rin.ru)** — Steam Underground Community
-- **Et plus encore !**
 
 ### Documentation officielle des outils et plateformes
 
