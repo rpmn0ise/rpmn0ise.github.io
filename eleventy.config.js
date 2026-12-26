@@ -140,12 +140,9 @@ export default function (eleventyConfig) {
       if (!c.en) console.warn(`[!] citations.json : la citation n° ${i + 1} n'a pas de traduction ("en").`);
       if (c.texte.length > 140) console.warn(`[!] citations.json : la citation n° ${i + 1} fait ${c.texte.length} caractères (140 conseillés pour tenir sur l'accueil).`);
     });
-    // Traductions : un seul message récapitulatif (détails : npm run traductions).
-    const etat = etatTraductions();
-    const nb = (e) => etat.lignes.filter((l) => l.etat === e).length;
-    if (problemes(etat)) {
-      console.warn(`[!] Traductions : ${nb("a-traduire")} à traduire, ${nb("obsolete")} obsolète(s), ${nb("non-validee")} à valider, ${etat.orphelines.length + etat.doublons.length} anomalie(s), ${etat.donnees.length} donnée(s) sans traduction. Détails : npm run traductions`);
-    }
+    // Traductions : un seul message ; c'est « npm run build » qui bloque (voir package.json).
+    const n = problemes(etatTraductions());
+    if (n) console.warn(`[!] Traductions : ${n} problème(s). Détails : npm run traductions`);
     if (production && site.url.includes("example.com")) {
       console.warn('[!] src/donnees/site.json : "url" est encore le texte provisoire (example.com). À remplacer avant la mise en ligne.');
     }

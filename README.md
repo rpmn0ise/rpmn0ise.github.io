@@ -154,43 +154,14 @@ Petit lecteur de musique aléatoire, fixé en bas à gauche de toutes les pages.
 - Les morceaux ne sont **pas** dans ce dépôt : ils viennent d'un second projet Cloudflare Pages, `rpmn0ise-radio`, géré dans le dossier séparé `rpmn0ise-radio/` (voir son README). Le site ne connaît que l'adresse de cette bibliothèque : `radio.url` dans `src/donnees/site.json`.
 - Pour désactiver la radio : retirer l'élément `<aside id="radio">` de `src/gabarits/base.njk`.
 
-## Français et anglais
+## Traductions (FR → EN)
 
-> **Guide complet (workflow, prompts, cas du quotidien, dépannage) : [`docs/traduction.md`](docs/traduction.md).**
+Écris en français, puis double-clique sur `traduire.bat` : le texte à traduire est copié, tu le colles dans Claude, tu colles la réponse dans le Bloc-notes et tu enregistres. Relance tant qu'il reste des passages, survole avec `npm run dev`, puis envoie sur Git (avec `outils/memoire/`).
 
-Le site existe en deux versions indépendantes : français (`/`, langue par défaut, adresses inchangées) et anglais (`/en/`, adresses traduites : `/en/about/`, `/en/projects/`, `/en/journal/…`). Les deux sont complètes et modifiables séparément.
-
-**Comment ça marche**
-- Les **textes d'interface** (menu, boutons, étiquettes, messages de la radio et de l'indicateur d'écoute) sont dans `src/donnees/i18n.json`, une section `fr` et une section `en`. Les adresses des pages d'interface y sont aussi (`routes`).
-- Les **textes courts** des fichiers de données ont les deux langues côte à côte : `{ "fr": "…", "en": "…" }` (notes de `musique.json`, `maintenant.json`, `erreurs404.json`).
-- Les **contenus** (articles, projets, pages) ont un fichier par langue : le français dans `src/contenu/<type>/`, l'anglais dans `src/contenu/en/<type>/`. Le nom du fichier anglais est son adresse (il peut être traduit : `pourquoi-ce-site.md` → `why-this-site.md`).
-- Les deux versions sont reliées par le même **`translationKey`** dans leur en-tête. Pour le français, c'est par défaut le nom du fichier ; l'anglais doit l'indiquer. Les tags gardent la même clé dans les deux langues ; leur nom anglais est dans `nomsTags.json`.
-- Le **sélecteur FR / EN** (en-tête) mène à la version correspondante, ou à l'accueil de l'autre langue si elle n'existe pas. Il passe par la navigation douce : la radio ne s'arrête pas.
-- **SEO** : `<html lang>`, `hreflang` réciproques (avec `x-default` = français) et URL canoniques n'apparaissent que pour les pages qui ont leurs deux versions ; le sitemap contient les liens entre versions ; deux flux RSS (`/feed.xml`, `/en/feed.xml`). Une page sans traduction n'a pas de version anglaise et n'est pas présentée comme traduite.
-
-**Ajouter un contenu traduit**
-1. Écris le contenu en français, comme avant.
-2. `npm run traductions -- preparer <cle>` : crée `traductions/a-traduire/<cle>.md` (consignes de ton + source française). `<cle>` est le nom du fichier français sans `.md`.
-3. Colle ce fichier dans Claude, enregistre la réponse dans `src/contenu/en/<type>/<slug-anglais>.md` (ou crée d'abord un squelette : `npm run traductions -- nouveau <cle> <slug-anglais>`, en brouillon `draft: true`).
-4. Relis, corrige, retire `draft: true` si présent.
-5. `npm run traductions -- valider <cle>` : enregistre l'empreinte du français (`sourceHash`) dans le fichier anglais.
-
-Aucune API, aucune clé, aucun service externe : Claude n'est utilisé qu'en dehors du site, par copier-coller.
-
-**Suivre l'état**
-- `npm run traductions` : liste chaque contenu (à jour, à traduire, obsolète, à valider) plus les textes de données sans traduction et les anomalies (clé en double, version anglaise orpheline).
-- Un contenu est **obsolète** quand le français (titre, description ou texte) a changé depuis la dernière validation ; **à valider** quand l'anglais existe mais n'a pas encore été relu et validé.
-- `npm run verifier` : même contrôle avec un code d'erreur s'il reste quelque chose (utile avant de publier).
-- Le build (`npm run build`) affiche un résumé d'une ligne, sans jamais échouer pour cela.
-- Un contenu français nouveau n'est jamais considéré comme traduit : sans fichier anglais, il reste « à traduire » et aucune page anglaise n'est créée.
-- Après avoir relu toutes les traductions existantes : `npm run traductions -- valider --tout`.
-
-**Autres points**
-- Pour ajouter une langue d'interface ou changer un libellé : `i18n.json`. Pour un nouveau tag : sa clé française dans les articles, son nom anglais dans `nomsTags.json` (le suivi le signale s'il manque).
-- Dans le Markdown anglais, les liens internes pointent vers l'anglais (`/en/projects/…`, `/en/music/`, `/en/setup/`, `/en/about/`).
-- La page 404 anglaise est `/en/404.html` ; Cloudflare Pages la sert pour les erreurs sous `/en/` (il choisit la 404 la plus proche).
-- Aucun changement de langue automatique selon le navigateur : le français reste la langue par défaut.
-- Un texte écrit en dur dans un modèle (`src/*.njk`, `src/gabarits/`) est à éviter : mets-le dans `i18n.json`.
+- Seuls les passages nouveaux ou modifiés sont envoyés. Les liens internes et les champs non traduits (date, tags, statut…) sont recopiés par l'outil.
+- `npm run build` s'arrête tant qu'une traduction manque, est périmée ou a un problème. `npm run dev` n'est jamais bloqué.
+- `npm run traductions` donne le détail. Après une traduction écrite à la main : `npm run traductions -- valider <clé>`.
+- Termes à ne pas traduire : `outils/glossaire.txt`. Consignes : `docs/prompts/prompt-traduction.md`.
 
 ## Thème clair et sombre
 
@@ -214,7 +185,7 @@ Les couleurs sont des variables CSS au début de `style.css` (palette sombre par
 - [ ] Vérifier l'e-mail (`site.json`) et les liens GitHub / YouTube (`contact.md`), repris de l'ancien site.
 - [ ] Après le premier déploiement, ouvrir `/musique/` avec la console du navigateur ouverte : l'appel à Last.fm n'a pas pu être testé contre le vrai service (voir « Tests »).
 - [ ] Tester l'aperçu de partage une fois `url` renseignée (coller le lien dans un salon Discord).
-- [ ] Vérifier les 64 citations de `citations.json` (attributions non contrôlées en ligne) et compléter si tu veux aller vers 100.
+- [ ] Vérifier les 23 citations de `citations.json` (attributions non contrôlées en ligne) et compléter si tu veux aller vers 100.
 - [ ] Vérifier l'orthographe des 4 titres de `selection` dans `musique.json` (« Together » a été corrigé depuis « Togheter » sans pouvoir le confirmer).
 
 ## Tests effectués

@@ -53,15 +53,15 @@
         "description": "Ce que j'écoute en ce moment, mes coups de cœur, ma playlist hard music et mes extraits sur SoundCloud.",
         "chapo": "Ce que j'écoute, en direct ou presque, et mes extraits sur SoundCloud.",
         "enCeMoment": "En ce moment",
-        "profilLastfm": "Profil Last.fm ↗",
-        "vide": "Rien à afficher pour l'instant. Last.fm n'a pas répondu.",
+        "profilLastfm": "Profil ListenBrainz ↗",
+        "vide": "Rien à afficher pour l'instant. ListenBrainz n'a pas répondu.",
         "sansJs": "L'indicateur d'écoute demande JavaScript. Mon profil est ici :",
         "coupsDeCoeur": "Coups de cœur",
         "spotify": "Spotify",
         "soundcloud": "SoundCloud",
         "soundcloudTexte": "Mes morceaux et extraits",
         "classements": "Classements",
-        "dApresLastfm": "D'après Last.fm ↗"
+        "dApresLastfm": "D'après ListenBrainz ↗"
       },
       "tag": { "description": "Entrées du journal avec le tag {tag}." },
       "erreur": {
@@ -203,15 +203,15 @@
         "description": "What I'm listening to right now, my favourites, my hard music playlist and my clips on SoundCloud.",
         "chapo": "What I'm listening to, live or close to it, and my clips on SoundCloud.",
         "enCeMoment": "Right now",
-        "profilLastfm": "Last.fm profile ↗",
-        "vide": "Nothing to show for now. Last.fm didn't answer.",
+        "profilLastfm": "ListenBrainz profile ↗",
+        "vide": "Nothing to show for now. ListenBrainz didn't answer.",
         "sansJs": "The listening indicator needs JavaScript. My profile is here:",
         "coupsDeCoeur": "Favourites",
         "spotify": "Spotify",
         "soundcloud": "SoundCloud",
         "soundcloudTexte": "My tracks and clips",
         "classements": "Charts",
-        "dApresLastfm": "From Last.fm ↗"
+        "dApresLastfm": "From ListenBrainz ↗"
       },
       "tag": { "description": "Journal entries tagged {tag}." },
       "erreur": {

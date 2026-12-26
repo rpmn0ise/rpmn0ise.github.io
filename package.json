@@ -5,10 +5,10 @@
   "type": "module",
   "description": "Site personnel statique (Eleventy).",
   "scripts": {
-    "dev": "eleventy --serve",
-    "build": "eleventy",
+    "dev": "eleventy --serve --port=8081",
+    "build": "node outils/traductions.mjs verifier && eleventy",
     "traductions": "node outils/traductions.mjs",
-    "verifier": "node outils/traductions.mjs statut --strict"
+    "verifier": "node outils/traductions.mjs verifier"
   },
   "engines": {
     "node": ">=20"
@@ -16,6 +16,7 @@
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",
     "@11ty/eleventy-plugin-rss": "^2.0.2",
-    "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.0"
+    "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.0",
+    "js-yaml": "^4.1.0"
   }
 }

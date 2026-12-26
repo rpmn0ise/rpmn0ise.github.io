@@ -21,12 +21,12 @@ eleventyComputed:
 <section class="bloc">
   <div class="bloc__tete">
     <h2 class="section-titre">{{ m.enCeMoment }}</h2>
-    <a class="suite" href="{{ musique.lastfm.profil }}" rel="noopener">{{ m.profilLastfm }}</a>
+    <a class="suite" href="{{ musique.listenbrainz.profil }}" rel="noopener">{{ m.profilLastfm }}</a>
   </div>
   {%- set grand = true %}{%- set nombre = 9 %}{%- set liste = true %}
   {% include "ecoute.njk" %}
   <p class="vide" data-ecoute-vide hidden>{{ m.vide }}</p>
-  <noscript><p class="vide">{{ m.sansJs }} <a href="{{ musique.lastfm.profil }}" rel="noopener">Last.fm</a>.</p></noscript>
+  <noscript><p class="vide">{{ m.sansJs }} <a href="{{ musique.listenbrainz.profil }}" rel="noopener">ListenBrainz</a>.</p></noscript>
 </section>
 
 {%- if musique.selection.length %}
@@ -75,11 +75,11 @@ eleventyComputed:
   </a>
 </section>
 
-{#- Masqué tant que Last.fm n'a pas répondu ; en dernier pour ne pas décaler la numérotation des autres sections. #}
+{#- Masqué tant que ListenBrainz n'a pas répondu ; en dernier pour ne pas décaler la numérotation des autres sections. #}
 <section class="bloc" data-classements-section hidden>
   <div class="bloc__tete">
     <h2 class="section-titre">{{ m.classements }}</h2>
-    <a class="suite" href="{{ musique.lastfm.profil }}" rel="noopener">{{ m.dApresLastfm }}</a>
+    <a class="suite" href="{{ musique.listenbrainz.profil }}" rel="noopener">{{ m.dApresLastfm }}</a>
   </div>
-  <div class="classements" data-classements data-utilisateur="{{ musique.lastfm.utilisateur }}" data-cle="{{ musique.lastfm.cle }}"></div>
+  <div class="classements" data-classements data-utilisateur="{{ musique.listenbrainz.utilisateur }}"></div>
 </section>

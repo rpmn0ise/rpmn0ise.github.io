@@ -1,6 +1,6 @@
-// Indicateur d'écoute, historique et classements, alimentés par Last.fm (qui reçoit les écoutes Spotify).
-// Facultatif : si Last.fm ne répond pas, la page reste correcte (voir ecoute.njk et musique.njk).
-// Aucun innerHTML : tout ce qui vient de Last.fm passe par textContent.
+// Indicateur d'écoute, historique et classements, alimentés par ListenBrainz (qui reçoit les écoutes Spotify).
+// Facultatif : si ListenBrainz ne répond pas, la page reste correcte (voir ecoute.njk et musique.njk).
+// Aucun innerHTML : tout ce qui vient de ListenBrainz passe par textContent.
 (() => {
   // La page peut être remplacée sans rechargement (navigation.js) : on relance à chaque page, et on arrête avant de la quitter.
   function demarrer() {
@@ -8,7 +8,6 @@
     const classements = document.querySelector("[data-classements]");
     if (!blocs.length && !classements) return null;
 
-    const GENERIQUE = "2a96cbd8b46e442fc41c2b86b821562f"; // image par défaut de Last.fm : ce n'est pas une vraie pochette
     const INTERVALLE = 30000; // actualisation toutes les 30 s, seulement si l'onglet est visible
     const DELAI = 8000;
     const PAGES_MAX = 10; // « Voir plus » s'arrête après 10 pages
@@ -46,6 +45,7 @@
       try {
         const r = await fetch(url, { signal: stop.signal });
         if (!r.ok) throw new Error("HTTP " + r.status);
+        if (r.status === 204) return null; // statistiques pas encore calculées
         return await r.json();
       } finally {
         clearTimeout(minuteur);
@@ -54,37 +54,41 @@
 
     const source = (blocs[0] || classements).dataset;
     const utilisateur = source.utilisateur;
-    const cle = source.cle;
-    if (!utilisateur || !cle) return null;
+    if (!utilisateur) return null;
 
-    async function lastfm(methode, extra) {
-      const url = "https://ws.audioscrobbler.com/2.0/?format=json" +
-        `&method=${methode}&user=${encodeURIComponent(utilisateur)}&api_key=${encodeURIComponent(cle)}&${extra}`;
-      const j = await requete(url);
-      if (j.error) throw new Error(j.message || "Erreur Last.fm");
-      return j;
+    const api = (chemin) => requete("https://api.listenbrainz.org/1/" + chemin);
+    const qui = encodeURIComponent(utilisateur);
+
+    function piste(l, enCours) {
+      const m = l.track_metadata || {};
+      const info = m.additional_info || {};
+      const mb = m.mbid_mapping || {};
+      return {
+        titre: m.track_name || "",
+        artiste: m.artist_name || "",
+        url: /^https?:/.test(info.origin_url || "") ? info.origin_url : "",
+        enCours,
+        date: l.listened_at || null,
+        image: mb.caa_id ? `https://coverartarchive.org/release/${mb.caa_release_mbid}/${mb.caa_id}-250.jpg` : "",
+      };
     }
 
-    async function ecoutes(limite, page) {
-      const j = await lastfm("user.getrecenttracks", `limit=${limite}&page=${page}`);
-      const rt = j.recenttracks || {};
-      const pistes = [].concat(rt.track || []).map((t) => {
-        const images = Array.isArray(t.image) ? t.image : [];
-        const grande = images.length ? images[images.length - 1]["#text"] : "";
-        return {
-          titre: t.name || "",
-          artiste: (t.artist && (t.artist["#text"] || t.artist.name)) || "",
-          albumMbid: (t.album && t.album.mbid) || "",
-          url: t.url || "",
-          enCours: !!(t["@attr"] && t["@attr"].nowplaying === "true"),
-          date: t.date ? Number(t.date.uts) : null,
-          image: grande && !grande.includes(GENERIQUE) ? grande : "",
-        };
-      }).filter((t) => t.titre);
-      return { pistes, pages: Number(rt["@attr"] && rt["@attr"].totalPages) || 1 };
+    // ListenBrainz pagine par date : « avant » est la date de la plus ancienne écoute déjà reçue.
+    async function ecoutes(limite, avant) {
+      const [histo, direct] = await Promise.all([
+        api(`user/${qui}/listens?count=${limite}${avant ? "&max_ts=" + avant : ""}`),
+        avant ? null : api(`user/${qui}/playing-now`).catch(() => null),
+      ]);
+      const passees = histo.payload.listens.map((l) => piste(l, false)).filter((t) => t.titre);
+      const enCours = ((direct && direct.payload.listens) || []).map((l) => piste(l, true)).filter((t) => t.titre);
+      return {
+        pistes: [...enCours, ...passees],
+        avant: passees.length ? passees[passees.length - 1].date : null,
+        suite: histo.payload.listens.length >= limite,
+      };
     }
 
-    // ── Pochettes : Last.fm (si ce n'est pas l'image générique) → Cover Art Archive → iTunes → rien
+    // ── Pochettes : Cover Art Archive → iTunes → rien
     function chargerImage(url) {
       return new Promise((ok, ko) => {
         const i = new Image();
@@ -110,7 +114,6 @@
       } catch (e) { /* stockage indisponible */ }
       const essais = [
         async () => t.image,
-        async () => (t.albumMbid ? `https://coverartarchive.org/release/${t.albumMbid}/front-250` : ""),
         () => pochetteItunes(t),
       ];
       let trouve = "";
@@ -193,8 +196,9 @@
         ol: el("ol", "ecoutes__liste"),
         plus: el("button", "bouton-plus", T("voirPlus")),
         extras: [], // lignes des pages 2, 3… déjà chargées
-        page: 1,
         pages: 1,
+        avant: null,
+        suite: false,
       };
       liste.plus.type = "button";
       liste.plus.hidden = true;
@@ -213,7 +217,7 @@
       for (const li of L.extras) li.firstChild.textContent = li._uts ? depuis(li._uts) : "";
       L.ol.replaceChildren(...premiere, ...L.extras);
       L.etiquette.hidden = L.ol.children.length === 0;
-      L.plus.hidden = L.page >= Math.min(L.pages, PAGES_MAX);
+      L.plus.hidden = !L.suite || L.pages >= PAGES_MAX;
     }
 
     async function pageSuivante(bloc) {
@@ -221,9 +225,10 @@
       L.plus.disabled = true;
       L.plus.textContent = T("chargement");
       try {
-        const r = await ecoutes(limite, L.page + 1);
-        L.page += 1;
-        L.pages = r.pages;
+        const r = await ecoutes(limite, L.avant);
+        L.pages += 1;
+        L.avant = r.avant;
+        L.suite = r.suite;
         const connues = new Set([...L.ol.children].map((li) => li.dataset.cle));
         for (const t of r.pistes.filter((p) => !p.enCours)) {
           const li = ligne(t);
@@ -238,12 +243,14 @@
       }
     }
 
-    function afficher(bloc, pistes, pages) {
+    function afficher(bloc, pistes, avant, suite) {
       bloc._dernieres = pistes;
       afficherPiste(bloc, pistes[0]);
+      if (bloc.querySelector("[data-ecoute-liste]")) {
+        const L = bloc._liste || construireListe(bloc);
+        if (L.pages === 1) { L.avant = avant; L.suite = suite; }
+      }
       afficherListe(bloc);
-      if (bloc._liste) bloc._liste.pages = pages;
-      if (bloc._liste) bloc._liste.plus.hidden = bloc._liste.page >= Math.min(pages, PAGES_MAX);
       bloc._ok = true;
       bloc.hidden = false;
       const parent = bloc.closest("[data-maintenant]");
@@ -266,9 +273,9 @@
       if (enCours) return;
       enCours = true;
       try {
-        const { pistes, pages } = await ecoutes(limite, 1);
+        const { pistes, avant, suite } = await ecoutes(limite);
         if (!pistes.length) throw new Error("aucune écoute");
-        blocs.forEach((b) => afficher(b, pistes, pages));
+        blocs.forEach((b) => afficher(b, pistes, avant, suite));
       } catch (e) {
         echec();
       } finally {
@@ -284,15 +291,14 @@
       document.addEventListener("visibilitychange", surVisibilite);
     }
 
-    // ── Classements : morceaux du mois, artistes de la semaine (chargés une fois)
-    async function classement(methode, periode, lire) {
-      const j = await lastfm(methode, `period=${periode}&limit=5`);
-      const brut = lire(j);
-      return [].concat(brut || []).map((x) => ({
-        nom: x.name || "",
-        artiste: (x.artist && (x.artist.name || x.artist["#text"])) || "",
-        n: Number(x.playcount) || 0,
-        url: x.url || "",
+    // ── Classements : morceaux du mois, artistes du mois (chargés une fois)
+    async function classement(genre) {
+      const j = await api(`stats/user/${qui}/${genre}?range=this_month&count=5`);
+      return ((j && j.payload[genre]) || []).map((x) => ({
+        nom: (genre === "artists" ? x.artist_name : x.track_name) || "",
+        artiste: genre === "artists" ? "" : x.artist_name || "",
+        n: Number(x.listen_count) || 0,
+        url: "",
       })).filter((x) => x.nom);
     }
 
@@ -316,10 +322,7 @@
     }
 
     async function chargerClassements() {
-      const [morceaux, artistes] = await Promise.allSettled([
-        classement("user.gettoptracks", "1month", (j) => j.toptracks && j.toptracks.track),
-        classement("user.gettopartists", "1month", (j) => j.topartists && j.topartists.artist),
-      ]);
+      const [morceaux, artistes] = await Promise.allSettled([classement("recordings"), classement("artists")]);
       const colonnes = [];
       if (morceaux.status === "fulfilled" && morceaux.value.length) colonnes.push(colonne(T("morceauxDuMois"), morceaux.value));
       if (artistes.status === "fulfilled" && artistes.value.length) colonnes.push(colonne(T("artistesDuMois"), artistes.value));

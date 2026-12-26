@@ -46,6 +46,7 @@ eleventyComputed:
       if (tr) { if (anglais && c.en) { tr.textContent = c.en; tr.hidden = false; } else { tr.hidden = true; } }
       var a = f.querySelector("figcaption");
       a.textContent = fr(c.auteur);
+      if (anglais && c.source_en) c.source = c.source_en;
       if (c.source) { a.append(" · "); var e = document.createElement("cite"); e.textContent = fr(c.source); a.append(e); }
       a.hidden = false;
       f.classList.add("hero__citation--active");

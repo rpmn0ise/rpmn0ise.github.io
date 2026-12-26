@@ -282,7 +282,7 @@
 
   function basculer() {
     if (!courant) { suivante(); return; }
-    if (!audio.src) { demarrer(courant, (etat.piste && etat.piste.position) || 0, false); return; }
+    if (!audio.src || audio.error) { erreurs = 0; demarrer(courant, (etat.piste && etat.piste.position) || 0, false); return; }
     if (audio.paused) { const p = audio.play(); if (p && p.catch) p.catch(majIcone); } else audio.pause();
   }
 

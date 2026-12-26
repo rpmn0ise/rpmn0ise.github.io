@@ -10,7 +10,10 @@
   let courante = location.pathname + location.search;
 
   history.scrollRestoration = "manual";
-  history.replaceState({ rpm: true, y: 0 }, "");
+  // Après une actualisation, on revient à la même hauteur.
+  const hauteur = (history.state && history.state.y) || 0;
+  history.replaceState({ rpm: true, y: hauteur }, "");
+  if (hauteur) window.addEventListener("load", () => window.scrollTo(0, hauteur), { once: true });
 
   function pageHtml(u) {
     return /\.[a-z0-9]+$/i.test(u.pathname) && !/\.html?$/i.test(u.pathname) ? false : true;
@@ -31,7 +34,11 @@
     const u = interne(e.target.closest && e.target.closest("a[href]"));
     if (!u) return;
     // Même page (ancre seulement) : comportement natif.
-    if (u.pathname === location.pathname && u.search === location.search) return;
+    if (u.pathname === location.pathname && u.search === location.search) {
+      // Lien vers la page déjà affichée : pas de rechargement (il couperait la radio).
+      if (!u.hash) { e.preventDefault(); history.replaceState({ rpm: true, y: 0 }, "", u.pathname + u.search); window.scrollTo(0, 0); }
+      return;
+    }
     e.preventDefault();
     aller(u, true);
   });

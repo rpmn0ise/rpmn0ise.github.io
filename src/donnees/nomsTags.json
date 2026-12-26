@@ -46,5 +46,23 @@
   },
   "exemple": {
     "en": "example"
+  },
+  "reflexion": {
+    "en": "reflection"
+  },
+  "connaissance": {
+    "en": "knowledge"
+  },
+  "apprentissage": {
+    "en": "learning"
+  },
+  "cybersecurite": {
+    "en": "cybersecurity"
+  },
+  "telechargement": {
+    "en": "downloads"
+  },
+  "guide": {
+    "en": "guide"
   }
 }
